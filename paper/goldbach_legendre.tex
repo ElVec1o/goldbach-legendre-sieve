@@ -274,9 +274,16 @@ the single--$n$ variance. The extremes over $n<4\cdot10^6$ are $-5.0$ and $+4.9$
 A bound $\sum_{N<n\le2N}e(n)^2\le N^2(\ln N)^C$ would imply, since $e(n)^2\ge(1.32\,n)^2$ if $R(n)=0$, that all but $O((\ln N)^C)$ even $n\in(N,2N]$ are sums of two primes;
 the known power--saving exceptional--set bounds come from mean--square estimates of the minor--arc exponential sum, which are far weaker (I do not state their exact form). The measured numbers above are consistent with a mean square near $N^2\,\mathrm{polylog}$.
 
+\section{An exhaustive margin for the Legendre sum}\label{sec:margin}
+The exact $A(n)$ was computed for \emph{every} even $n\le10^6$ (program \texttt{bado\_goldbach\_exhaustive\_margin.rs}, 60\,s).
+Writing $L(n)=n/\ln^2n$: $\min A(n)/L(n)=1.229$ over $10^3\le n\le10^4$ (at $n=1412$), $1.428$ over $10^4\le n\le10^5$ (at $13652$), and $1.462$ over $10^5\le n\le10^6$ (at $144128$).
+The certificate margin $A(n)-(\omega(n)+2)$, which by Lemma~\ref{lem:exact} must be positive for the Legendre sum alone to prove that $n$ is a sum of two primes, has minimum $26$, $176$, $1128$ over the same three ranges (at $n=1112$, $10544$, $100094$).
+So the Legendre sum at level $\sqrt n$ is, for each such $n$ individually, far from the threshold: an error of the size of the main term would be needed to destroy it.
+\textbf{[N]} This is a statement about the tested range only; it is the quantity a proof would have to keep positive for all $n$, and it is not by itself evidence for $n\to\infty$ beyond the slow growth of the minimum ratio.
+
 \section{What is and is not established}
 \textbf{Proved:} Lemma~\ref{lem:exact}. \textbf{Derived, not fully written out:} Proposition~\ref{prop:W} (the limit $\ee^\gamma/2$ follows from the stated standard facts;
-the series is a formal asymptotic expansion). \textbf{Computer evidence:} everything in Tables~\ref{tab:W}--\ref{tab:split}, Section~\ref{sec:var}.
+the series is a formal asymptotic expansion). \textbf{Computer evidence:} Section~\ref{sec:margin}, everything in Tables~\ref{tab:W}--\ref{tab:split}, Section~\ref{sec:var}.
 \textbf{Heuristic:} Definition~\ref{def:M}.
 This is not a route to Goldbach's conjecture: the expectation $M(n)$ is the Hardy--Littlewood prediction written as a Legendre sum, and the error above $\sqrt n$
 is the content of the problem. What the computation adds is (a) the origin and size of the $2\ee^{-\gamma}$ factor in the Legendre main term, (b) a main term for
@@ -289,6 +296,7 @@ The question of what is wrong with, and what can be saved from, the Legendre--si
 
 \paragraph{Reproducibility.} All programs are in the accompanying archive (Rust, PARI/GP), in the folder \texttt{code/}:
 \begin{itemize}[leftmargin=*,nosep]
+\item \texttt{bado\_goldbach\_exhaustive\_margin.rs}: Section~\ref{sec:margin}.
 \item \texttt{bado\_\allowbreak goldbach\_\allowbreak hyperbola\_\allowbreak main\_\allowbreak term.rs}: Table~\ref{tab:hyp} (10--20\,s at $n=10^8$);
 \item \texttt{bado\_\allowbreak goldbach\_\allowbreak hyperbola\_\allowbreak split\_\allowbreak by\_\allowbreak k.rs}: Section~\ref{sec:loc};
 \item \texttt{bado\_\allowbreak goldbach\_\allowbreak legendre\_\allowbreak truncated\_\allowbreak W.rs}, \texttt{bado\_\allowbreak goldbach\_\allowbreak mellin\_\allowbreak main\_\allowbreak term.gp}, \texttt{bado\_\allowbreak goldbach\_\allowbreak mellin\_\allowbreak excluded.gp}: Tables~\ref{tab:W}--\ref{tab:Wexcl};
