@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "The Legendre sieve for Goldbach pairs: the truncation constant e^gamma/2, a hyperbola expectation, and where the unproved error sits"
+abstract: >-
+  A bookkeeping study of the Legendre-sieve form of Goldbach's conjecture with exact computations: the exact identity
+  A(n) = sum mu(d) N_d, the origin of the factor 2e^{-gamma} in the untruncated main term (the truncated density is
+  e^gamma/2 times the Mertens product, with an explicit expansion in 1/ln n), a parameter-free hyperbola expectation for the
+  progression counts that matches the exact sum to about 0.3% for 24 values of n up to 1.5e8, and the numerical localisation of the
+  unproved error in the moduli above sqrt n. No new theorem about Goldbach's conjecture is claimed; statements are labelled
+  proved, derived, computer evidence or heuristic.
+authors:
+  - family-names: Bonfioli
+    given-names: Vico
+version: "1.0"
+date-released: 2026-12-18
+license: CC-BY-4.0
+repository-code: "https://github.com/ElVec1o/goldbach-legendre-sieve"
+keywords:
+  - Goldbach conjecture
+  - Legendre sieve
+  - Hardy-Littlewood
+  - computer evidence

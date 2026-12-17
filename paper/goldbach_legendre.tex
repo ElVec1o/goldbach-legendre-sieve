@@ -1,0 +1,308 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage[expansion=false]{microtype}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}[proposition]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[proposition]{Definition}
+\newtheorem{remark}[proposition]{Remark}
+\DeclareMathOperator{\lcm}{lcm}
+\newcommand{\ee}{\mathrm{e}}
+\emergencystretch=3em
+
+\title{The Legendre sieve for Goldbach pairs:\\
+the truncation constant \texorpdfstring{$\ee^{\gamma}/2$}{e^gamma/2}, a hyperbola expectation, and where the unproved error sits}
+\author{Vico Bonfioli\thanks{\texttt{vicobonfioli@gmail.com}. See the acknowledgments for the use of AI assistance.}}
+\date{Version 1.0, 18 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For an even integer $n$ let $A(n)$ be the number of primes $q\le n-1$ for which $n-q$ has no odd prime factor
+$\le\sqrt n$ outside $n$; up to $O(\omega(n)+2)$ this is the number of ordered Goldbach representations $n=q+r$
+with $r>\sqrt n$. Inclusion--exclusion over the moduli $d\mid P(\sqrt n)$ writes $A(n)=\sum_d\mu(d)N_d$ with $N_d$
+the number of primes in the progression $n-kd$, $k\ge1$. This is the Legendre--sieve form of Goldbach, of the kind
+used, for instance, in a 2018 preprint of Bado. We study this exact sum.
+(i) The main term $\sum_{d\le n,\,d\mid P(z)}\mu(d)/\varphi(d)$ is $\ee^{\gamma}/2$ times the Mertens product
+$\prod_{3\le p\le z}(1-\tfrac1{p-1})$, with an explicit expansion in powers of $1/\ln n$; the factor $\ee^\gamma/2$
+accounts for the discrepancy $2\ee^{-\gamma}$ between the untruncated product and the Hardy--Littlewood count.
+(ii) The progression-by-progression expectation $\pi(n)/\varphi(d)$ is wrong by about $+5\%$ of $A(n)$ for $n=2^k$ and by
+$-1.4\%$ to $+0.3\%$ for $n=10^k$ ($10^5\le n\le10^7$), mostly from $d>n/2$. A hyperbola split along $d=k$ with local densities $\prod_{p\mid d}(p-1)/(p-2)$ for $d>k$
+and $d/\varphi(d)$ for $d\le k$ gives an expectation without fitted parameters that matches the exact $A(n)$
+to between $-0.5\%$ and $+1.3\%$ (mostly $<0.2\%$) for $24$ values of $n$ up to $1.5\cdot10^8$.
+(iii) With this expectation the part of the error from moduli $d\le\sqrt n$ is $12$--$23\%$ of $A(n)$ in absolute
+value and falling, while the part from $d>\sqrt n$ is $3.6$--$6.3\,A(n)$ in absolute value (growing like $\ln n$) but
+its signed sum is at most $0.6\%$ of $A(n)$. This locates numerically where most of the error sits.
+We also report that the error $e(n)=R(n)-S(n)n$ of the weighted Goldbach count is consistent with Gaussian and uncorrelated across $n$ for $n\le4\cdot10^6$.
+No new theorem about Goldbach's conjecture is claimed; all numerical statements are computer evidence and are
+labelled as such.
+\end{abstract}
+
+\section{Introduction and summary}\label{sec:intro}
+Throughout $n\ge 6$ is even, $z=\lfloor\sqrt n\rfloor$, $P_n$ is the set of odd primes $p\le z$ with $p\nmid n$, and
+$d$ ranges over squarefree products of elements of $P_n$ ($d=1$ allowed). Put
+\[
+N_d(n)=\#\{k\ge1:\ n-kd\ \text{is prime}\},\qquad
+A(n)=\#\{q\le n-1\ \text{prime}:\ \gcd(n-q,\textstyle\prod_{p\in P_n}p)=1\}.
+\]
+Writing $G_{>z}(n)$ for the number of primes $q$ with $n-q$ a prime $>z$, we have $G_{>z}(n)\le A(n)\le G_{>z}(n)+\omega(n)+2$
+(Lemma~\ref{lem:exact}), so $A(n)>\omega(n)+2$ implies that $n$ is a sum of two primes. (The tables use the sum $\sum\mu(d)N_d$ exactly as defined, which
+includes $q=2$ and $q=n-1$.)
+
+\paragraph{Results.} Labels: \textbf{[P]} proved here, \textbf{[D]} derived with the standard analytic facts named, error terms
+not written out, and checked numerically, \textbf{[N]} computer evidence only, \textbf{[H]} heuristic.
+\begin{enumerate}[leftmargin=*,label=\textbf{R\arabic*}]
+\item \textbf{[P]} The exact identity $A(n)=\sum_{d}\mu(d)N_d(n)$ (Lemma~\ref{lem:exact}).
+\item \textbf{[D, N]} The truncated density $W(n)=\sum_{d\mid P(z),\,d\le n}\mu(d)/\varphi(d)$ equals
+$\ee^{\gamma}/2\,(1+(\gamma-\lambda)/\ln n+\cdots)$ times $\prod_{p\in P_n}(1-\frac1{p-1})$ with an explicit expansion
+(Proposition~\ref{prop:W}); checked against the exact sum for $n\le10^{10}$ (Tables~\ref{tab:W},\ref{tab:Wexcl}).
+\item \textbf{[H, N]} A hyperbola expectation $M(n)$ for $\sum_{d,k}\mu(d)\mathbf 1[n-kd\text{ prime}]$,
+with no fitted parameter, matches $A(n)$ to about $0.3\%$ (Section~\ref{sec:hyp}, Table~\ref{tab:hyp}); a referee-style
+independent re-implementation reproduced three of the values.
+\item \textbf{[N]} Most of the error lies in the moduli $d>\sqrt n$, and for each fixed $k$ the signed sum is of the order of
+random-sign size (Section~\ref{sec:loc}).
+\item \textbf{[N]} The normalised error of the Goldbach count is Gaussian and uncorrelated across $n$ for $n\le4\cdot10^6$,
+with a variance fraction slowly increasing from $0.16$ to $0.31$ for $n=10^4\ldots3\cdot10^8$ (Section~\ref{sec:var}).
+\end{enumerate}
+Nothing here proves Goldbach's conjecture, nor a new bound on the exceptional set.
+The paper is a careful bookkeeping of one classical route, with exact computations.
+
+\section{The exact identity}\label{sec:exact}
+\begin{lemma}\label{lem:exact}
+$A(n)=\sum_{d}\mu(d)N_d(n)$, where the sum is over the squarefree products $d$ of primes of $P_n$, and $N_d(n)=0$ for $d\ge n$.
+Moreover $G_{>z}(n)\le A(n)\le G_{>z}(n)+\omega(n)+2$.
+\end{lemma}
+\begin{proof}
+Let $q\le n-1$ be prime and $m=n-q\ge1$. Then $\sum_{d\mid\gcd(m,\Pi)}\mu(d)$, $\Pi=\prod_{p\in P_n}p$, equals $1$ if $\gcd(m,\Pi)=1$
+and $0$ otherwise. The condition $d\mid m$ is $q\equiv n\pmod d$, i.e.\ $m=kd$ with $k\ge1$, so summing over $q$ and exchanging
+the sums gives $\sum_d\mu(d)N_d$. For the second statement: if $q$ is odd, $m=n-q$ is odd, and $m$ has no prime factor in $P_n$.
+An odd prime $p\le z$ dividing $m$ and $n$ divides $q$, so $q=p$; there are at most $\omega(n)$ such $q$. Otherwise all prime factors
+of $m$ exceed $z$, and since $z^2<n$ there is at most one, so $m=1$ (that is $q=n-1$, a prime) or $m$ is a prime $>z$. The primes $q=2$
+and $q=n-1$ account for the $+2$. Conversely every $q$ with $n-q$ a prime $>z$ is counted. (For $d=1$ the term $k=1$ is $q=n-1$, $m=1$.)
+\end{proof}
+
+\section{The truncated density and the constant $\ee^\gamma/2$}\label{sec:W}
+Put $g(p)=1/(p-1)$ for odd $p$ and $g(2)=0$, $A_z=\prod_{3\le p\le z}(1-g(p))$ (all odd primes), and
+\[
+F(s)=\prod_{p\ \mathrm{odd}}\bigl(1-g(p)p^{-s}\bigr)=\frac{G(s)}{\zeta(1+s)},\qquad
+G(s)=\prod_p\frac{1-g(p)p^{-s}}{1-p^{-1-s}}
+\]
+(so $G(0)=2C_2$, with $C_2=\prod_{p>2}(1-(p-1)^{-2})$ the twin prime constant), and write $F(s)=F_1s+F_2s^2+\cdots$ near $0$.
+Define $W(n)=\sum_{d\mid P(z),\,d\le n}\mu(d)/\varphi(d)$, where $d$ runs over products of odd primes $\le z$.
+The restriction $d\le n$ is not a choice: a progression $n-kd$ with $d\ge n-1$ has no term $\ge2$, so $N_d=0$.
+
+\begin{proposition}\label{prop:W}
+\textbf{[D]} As $n\to\infty$,
+\[
+W(n)=\frac{F_1}{\ln n}-\frac{F_2}{\ln^2n}+\frac{2F_3}{\ln^3n}-\frac{6F_4}{\ln^4n}+\cdots,\qquad
+\frac{W(n)}{A_z}=\frac{\ee^{\gamma}}2\Bigl(1+\frac{\gamma-\lambda}{\ln n}+O\bigl(\ln^{-2}n\bigr)\Bigr),
+\]
+with $F_1=2C_2$ and $\lambda=-\ln2+\sum_{p\ge3}\frac{\ln p}{(p-1)(p-2)}=0.1662\ldots$; numerically
+$F_1=1.32032363$, $F_2=-0.542614$, $F_3=-0.724181$, $F_4=1.897955$, $F_5=-2.669439$.
+The series is asymptotic (not convergent).
+\end{proposition}
+\emph{Derivation.} Write $M(t)=\sum_{m\le t,\,m\mid P(z)}\mu(m)/\varphi(m)$.
+Since $\sum_{d\le y}\mu(d)/\varphi(d)\to0$ (a standard consequence of the prime number theorem; here the sum over all odd $d\le y$ is meant, and the $o(1)$ below is relative to the size $1/\ln n$ of $W$),
+$W(n)=-\sum_{d\le n,\ P^+(d)>z}\mu(d)/\varphi(d)+o(1)$. A $d$ with $P^+(d)=p>z$ is $d=mp$ with $m\le n/p<z<p$, so
+$W(n)=\sum_{z<p\le n}\frac1{p-1}M(n/p)+o(1)$. Replacing the prime sum by an integral (prime number theorem) and putting $t=n/p$,
+\[
+W(n)=\int_1^{z}\frac{M(t)}{t\,\ln(n/t)}\,dt+\ldots
+\]
+The Mellin transform is $\int_1^\infty M(t)t^{-s-1}dt=F(s)/s$ (valid for $\mathrm{Re}\,s>0$ and in the limit $s\to0$ since $M(t)\to0$),
+hence $\int_1^\infty M(t)\ln^k t\,t^{-1}dt=(-1)^kk!\,F_{k+1}$. Expanding $1/\ln(n/t)=\sum_k\ln^kt/\ln^{k+1}n$ gives the series.
+By Mertens, $A_z=2C_2\ee^{-\gamma}/\ln z\,(1+o(\cdot))$ and $\ln n=2\ln z$, so $W/A_z\to \ee^\gamma/2$; the next term is
+$F_2/F_1=\lambda-\gamma$, since $F(s)=G(s)/\zeta(1+s)$ and $\zeta(1+s)^{-1}=s-\gamma s^2+\cdots$. $\square$
+
+I have not written out the remainder estimates: the truncation of the integral at $t=z$ uses the decay of $M(t)$ (classical,
+of size $\exp(-c\sqrt{\ln t})$) and the prime number theorem with its error term; these are routine but I give no complete
+proof, hence the label \textbf{[D]}. $F_1=2C_2$ was checked to $10^{-9}$ ($F_1=1.3203236304$ computed from the Euler product
+to $4\cdot10^6$, $2C_2=1.3203236317$).
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{rcccc}\toprule
+$n$ & exact $W/A_z$ & order 2 & order 3 & order 4\\\midrule
+$10^4$ & 0.97121 & 0.9409 & 0.9293 & 0.9193\\
+$10^5$ & 0.93404 & 0.9316 & 0.9242 & 0.9191\\
+$10^6$ & 0.91628 & 0.9205 & 0.9153 & 0.9124\\
+$10^7$ & 0.90828 & 0.9141 & 0.9103 & 0.9085\\
+$10^8$ & 0.90690 & 0.9115 & 0.9086 & 0.9074\\
+$10^9$ & 0.90498 & 0.9085 & 0.9062 & 0.9054\\
+$10^{10}$ & 0.90392 & 0.9067 & 0.9049 & 0.9042\\\bottomrule
+\end{tabular}
+\caption{[N] Exact $W(n)/A_z$ (sums over up to $1.07\cdot10^9$ moduli) against the series of Proposition~\ref{prop:W} truncated after the $k$th term
+($\ee^\gamma/2=0.89054$). Here $P=\{3,5,7,\dots\le z\}$, no prime removed, and $A_z$ is the exact finite product.}\label{tab:W}
+\end{table}
+
+\paragraph{Primes dividing $n$.} Removing an odd prime $p\mid n$ from the sieve divides $F(s)$ by $1-p^{-s}/(p-1)$, which
+changes $\lambda$ to $\lambda_n=\lambda-\sum_{p\mid n,\ p\ \mathrm{odd}}\ln p/(p-2)$ and the constants $F_k$ accordingly; the leading ratio
+$\ee^\gamma/2$ is unchanged. This is why the same sieve behaves differently for $n=2^k$ and $n=10^k$.
+\begin{table}[ht]\centering\small
+\begin{tabular}{rcccc}\toprule
+$n$ & removed primes & exact $W/A$ & order 4\\\midrule
+$10^8$ & 5 & 0.94036 & 0.93904\\
+$10^9$ & 5 & 0.93315 & 0.93286\\
+$10^8$ & 3,5 & 1.01124 & 1.01150\\
+$10^9$ & 3,5 & 0.99537 & 0.99493\\
+$10^8$ & 3,5,7 & 1.03554 & 1.03983\\\bottomrule
+\end{tabular}
+\caption{[N] As Table~\ref{tab:W}, with the listed odd primes removed from the sieve.}\label{tab:Wexcl}
+\end{table}
+
+\paragraph{Consequence for the main term.} If the progressions are given the expectation $\pi(n)/\varphi(d)$ and all $d\le n$ are kept,
+the Legendre main term is $\pi(n)W(n)$, not $\pi(n)A_z$. The latter exceeds the Hardy--Littlewood count by the factor
+$2\ee^{-\gamma}=1.1229$ in the limit. This is the classical fact that the Legendre sieve at level $\sqrt n$ has the wrong constant
+(the untruncated product against the truncated density; I have not checked the exact correspondence with Buchstab's function at $s=2$), and it is the size of the
+discrepancy visible numerically for a main term of this form: $\pi(n)A_z$ divided by the Hardy--Littlewood count is $1.033,\ 1.050,\ 1.059$ at $n=10^6,10^7,10^8$ by my computation, drifting towards $1.123$ (a main term of this shape occurs in~\cite{Bado}; I do not discuss the rest of that argument here). Even with the correct $W(n)$ the convention $\pi(n)/\varphi(d)$ leaves
+a systematic error, treated next.
+
+\section{A hyperbola expectation}\label{sec:hyp}
+For $d>1$ with $\gcd(d,n)=1$ the number $N_d$ is the number of primes among $q=n-kd\ge2$, i.e.\ among a progression of about $n/d$ terms.
+For large $d$ ($d>n/2$) there is a single term $k=1$ and $N_d\in\{0,1\}$, so the continuous density $\pi(n)/\varphi(d)$ is not
+the right expectation. We compute an expectation for each pair $(d,k)$ and sum.
+
+\begin{definition}[hyperbola expectation, \textbf{[H]}]\label{def:M}
+For squarefree $d$ and odd $k$ with $q=n-kd\ge3$ put $w=2/\ln q$ ($k$ even gives $q$ even and contributes $0$).
+Let $p$ range over odd primes $p\mid n$, $p\le z$. If some such $p$ divides $k$, the term is $0$ (then $p\mid q$); otherwise multiply by
+$b_n=\prod_{p\mid n}p/(p-1)$. Then
+\[
+E(d,k)=w\,b_n\cdot\begin{cases}
+C_n\,R(d)\,R_d(k) & d>k,\\[2pt]
+d/\varphi(d) & d\le k,
+\end{cases}
+\]
+with $C_n=\prod_{p\in P_n}\frac{p(p-2)}{(p-1)^2}$, $R(d)=\prod_{p\mid d}\frac{p-1}{p-2}$,
+\[R_d(k)=\prod_{p\mid k,\ p\nmid d,\ p\nmid n}\frac{p-1}{p-2}.\]
+Put $M(n)=\sum_d\mu(d)\sum_{k\ \mathrm{odd}}E(d,k)$ and $\mathcal E_{d,k}=\mathbf 1[n-kd\ \mathrm{prime}]-E(d,k)$.
+\end{definition}
+
+\emph{Why.} For fixed $d$ and $k$ running over many values, $q=n-kd$ is uniform mod every $p\nmid d$, and lies in a fixed nonzero class mod
+$p\mid d$, giving the classical $d/\varphi(d)$. For fixed small $k$ and $d$ running over many squarefree smooth numbers, $d$ is
+equidistributed among the nonzero classes mod $p\nmid d$, so $n-kd\equiv0$ with probability $1/(p-1)$, not $1/p$; for $p\mid k$ the class
+$kd\equiv0\not\equiv n$ cannot occur. Comparing the local factors with the baseline $(1-1/p)$ gives
+$p/(p-1)$ ($p\mid d$ or $p\mid k$) and $p(p-2)/(p-1)^2$ otherwise; multiplying out gives $C_nR(d)R_d(k)$. The two regimes are matched at $d=k$ by choice; this cut was fixed after
+simpler forms failed (the classical $\pi(n)/\varphi(d)$, a point-sampled variant of it, and the $d>k$ weights applied to all $d$), so the agreement
+below is not an out-of-sample test. For odd $p\mid n$ the divisibility $p\mid n-kd$ is exactly
+$p\mid k$ (as $p\nmid d$). This is a heuristic derivation (no theorem); there is no free parameter and no use of prime counts.
+
+\begin{table}[ht]\centering\small
+\begin{tabular}{rrrr}\toprule
+$n$ & $A(n)$ (exact) & $M(n)$ & $100\,(A-M)/A$\\\midrule
+65536 & 865 & 853.4 & +1.341\\
+1048576 & 8460 & 8428.3 & +0.375\\
+16777216 & 91440 & 91148.1 & +0.319\\
+100000 & 1611 & 1604.0 & +0.435\\
+1000000 & 10785 & 10793.6 & $-0.080$\\
+10000000 & 77571 & 77488.2 & +0.107\\
+30030000 & 588312 & 588063.5 & +0.042\\
+3000000 & 54943 & 54942.1 & +0.002\\
+2310000 & 58700 & 58611.7 & +0.150\\
+1234568 & 9675 & 9678.4 & $-0.035$\\
+2345678 & 17613 & 17489.3 & +0.702\\
+4000002 & 52713 & 52717.2 & $-0.008$\\
+5555554 & 34984 & 35003.1 & $-0.055$\\
+6000000 & 99484 & 99654.7 & $-0.172$\\
+7777776 & 96832 & 96746.5 & +0.088\\
+9699690 & 248215 & 248111.8 & +0.042\\
+8888888 & 52806 & 52715.5 & +0.171\\
+3333330 & 90174 & 90005.0 & +0.187\\
+999998 & 8399 & 8441.1 & $-0.501$\\
+67108864 & 307628 & 307409.6 & +0.071\\
+100000000 & 582682 & 582960.4 & $-0.048$\\
+100000002 & 929055 & 927928.0 & +0.121\\
+134217728 & 567403 & 567417.8 & $-0.003$\\
+150000000 & 1670239 & 1669939.1 & +0.018\\\bottomrule
+\end{tabular}
+\caption{[N] Exact $A(n)=\sum\mu(d)N_d$ against $M(n)$ of Definition~\ref{def:M}. The values $n=30030000$ and $9699690$ have many small prime
+factors; $n=2^k$ have none.}\label{tab:hyp}
+\end{table}
+With the classical expectation $\pi(n)/\varphi(d)$ (all $d\le n$), the same sums are off by $+5.8\%$ ($n=2^{16}$), $+5.3\%$ ($2^{20}$), $+4.7\%$
+($2^{24}$), $-1.4\%$ ($10^5$), $-0.6\%$ ($10^6$), $+0.3\%$ ($10^7$): a systematic term of relative size $c_n/\ln n$ with
+$c_n=1-\gamma+\lambda_n=0.589-\sum_{p\mid n,\,p\ \mathrm{odd}}\ln p/(p-2)$ at leading order. (Measured $(\mathrm{HL}-M_{\mathrm{classical}})\ln n/\mathrm{HL}$ is $0.66$--$0.75$ for $n=2^{16}\ldots2^{24}$
+against $c_n=0.589$, and $-0.10,\,-0.02,\,+0.05$ for $n=10^5,10^6,10^7$ against $0.053$: the sign and size agree at $10^7$ and for $2^k$ but not at $10^5$, $10^6$, where finite-$n$ corrections are as large as the leading term.)
+In the range of Table~\ref{tab:hyp} (with $E_d=N_d-\sum_kE(d,k)$) the ratio of the signed error $A-M$ to $\bigl(\sum_dE_d^2\bigr)^{1/2}$ is at most $0.52$ in absolute value, of the order of or below the size expected from independent random signs.
+The mean of $\mu(m)$ over $\sqrt n$-smooth squarefree $m\in(n/2,n)$ with $n-m$ prime is $-0.062$ ($n=10^7$), $-0.038$ ($10^8$), $-0.017$ ($2^{24}$),
+against $-0.060$, $-0.037$, $-0.020$ predicted by the weights $R(m)$, and $-0.19,\ -0.13,\ -0.10$ over all such $m$.
+
+\section{Where the unproved error is}\label{sec:loc}
+Let $E_d=N_d-\sum_kE(d,k)$ so that $A-M=\sum_d\mu(d)E_d$. Table~\ref{tab:split} splits this sum at $\sqrt n$.
+\begin{table}[ht]\centering\small
+\begin{tabular}{rrrrr}\toprule
+$n$ & $\sum_{d\le\sqrt n}|E_d|/A$ & signed & $\sum_{d>\sqrt n}|E_d|/A$ & signed\\\midrule
+$10^6$ & 22.7\% & $-56$ & 3.59 & $+48$\\
+$10^7$ & 16.8\% & $-317$ & 4.89 & $+400$\\
+$10^8$ & 12.3\% & $-346$ & 6.28 & $+67$\\\bottomrule
+\end{tabular}
+\caption{[N] Absolute and signed sums of the errors $E_d$ below and above $\sqrt n$ ($A=10785$, $77571$, $582682$).}\label{tab:split}
+\end{table}
+For $d$ in the range of the Bombieri--Vinogradov theorem~\cite{Bombieri,Vinogradov} ($d\le\sqrt n/\ln^Bn$) the classical expectation is
+controlled in absolute value. I do not claim that the hyperbola expectation coincides with $\pi(n)/\varphi(d)$ there, only that the measured
+$\sum_{d\le\sqrt n}|E_d|$ is already small and decreasing; this part is therefore not the main difficulty, but it is not excluded either (it carries $42$--$50\%$ of $\sum_dE_d^2$ at $n=10^6$--$10^8$).
+Above $\sqrt n$ the absolute sum is $3.6$--$6.3\,A$ and grows like $\ln n$ (about $0.5\ln n-3$ times $A$ in the range tested), while the signed sum
+is $0.01$--$0.6\%$ of $A$. A proof along this route must bound the signed sum by less than the main term, i.e.\ save more than the factor $\sum|E_d|/A$ over absolute values, a factor that grows with $n$;
+the observed cancellation is a factor of about $10^3$ ($n=10^6,10^7$) and $5\cdot10^4$ ($n=10^8$, where the signed sum happens to be only $67$). In this range the pairs have $d>k$, $k\le\sqrt n$.
+
+\paragraph{By $k$ ($n=10^8$, $d>k$, $5\mid n$ so $5\mid k$ vanishes).} The signed sum $\sum_d\mu(d)\bigl(\mathbf1[n-kd\ \mathrm{prime}]-E(d,k)\bigr)$ and
+its root--sum--square $\bigl(\sum_d\mathcal E_{d,k}^2\bigr)^{1/2}$:\;
+$k=1$: $-38$ ($981$); $k=3$: $-424$ ($754$); $k=7$: $+311$ ($469$); $k=9$: $+516$ ($477$); $k=11$: $+81$ ($379$); $k=13$: $-85$ ($351$).
+The region $d\le k$ (small $d$) contributes $-765$ against $4516$. Each fixed $k$ is a M\"obius--prime correlation $\sum_d\mu(d)\mathbf 1[n-kd\ \text{prime}]$
+in an arithmetic progression, and $A-M$ is their sum over $k\le\sqrt n$ plus the region $d\le k$.
+\emph{The unproved statement is a bound for this bilinear form with a saving, over the absolute values, exceeding the factor $\sum|E_d|/A$ above.}
+For a single $k$ this is a case of the unproved correlation of $\mu$ with the shifted primes; I make no claim about known results beyond this remark.
+It is the parity phenomenon in this notation: a sieve of dimension $2$ cannot see the sign $\mu(d)$ against primality of $n-kd$
+(Friedlander--Iwaniec~\cite{FI}, Halberstam--Richert~\cite{HR}).
+
+\section{The fluctuation of the Goldbach count}\label{sec:var}
+Let $R(n)=\sum_{m+m'=n}\Lambda(m)\Lambda(m')$, $S(n)=2C_2\prod_{p\mid n,\,p>2}\frac{p-1}{p-2}$ and $e(n)=R(n)-S(n)\,n$. Put
+$V_0(n)=2S(n)\,n\,(L^2-2L+2-\pi^2/6)$, $L=\ln n$, the variance if the primes were independent random events. Exact computations
+(FFT convolution for all $n\le4\cdot10^6$; sieved sums elsewhere) give the following.
+\begin{enumerate}[leftmargin=*]
+\item \textbf{[N]} $\lambda(n)=\operatorname{mean}e(n)^2/V_0(n)$ over even $n$ near $n_0$: $0.16$ ($10^4$), $0.19$ ($10^5$), $0.24$ ($10^6$), $0.27$ ($10^7$),
+$0.30$ ($10^8$), $0.31$ ($3\cdot10^8$). In my runs it showed no visible dependence on $S(n)$; it rises slowly and I do not claim a limit.
+\item \textbf{[N]} For $20000$ consecutive even $n$ near $10^6$ and $6000$ near $2\cdot10^7$, $e(n)/\sqrt{V_0(n)}$ has skewness $0.04,-0.02$,
+kurtosis $3.06,3.06$ and autocorrelations at lags $1,\ldots,100$ within $\pm0.03$; block means over $B$ consecutive $n$ have variance $\approx1/B$ times
+the single--$n$ variance. The extremes over $n<4\cdot10^6$ are $-5.0$ and $+4.9$ standard deviations.
+\item \textbf{[N]} $\sum_{\substack{n\le N\\ n\ \mathrm{even}}}e(n)^2/(N^2\ln^2N)=0.165,0.177,0.188,0.199$ for $N=5\cdot10^5,10^6,2\cdot10^6,4\cdot10^6$ (still drifting; the power of $\ln N$ is not determined).
+\item \textbf{[H, N]} Under the Hardy--Littlewood $4$-tuple conjecture the covariance of the pair events at distance $h$ is $\mathfrak S_4(n,h)-\mathfrak S_2(n)^2$
+($\mathfrak S_4=0$ for odd $h$); summing exactly gives $\mathrm{Var}/V_0=0.50\ (2\cdot10^4),\ 0.55\ (2\cdot10^5),\ 0.60\ (2\cdot10^6),\ 0.64\ (10^8)$, against measured values $0.16,\ 0.19,\ 0.24,\ 0.30$ at $n=10^4,10^5,10^6,10^8$ (nearby, not identical, $n$): the model is two to three times as large at accessible $n$ (about $3.1$ at $10^4$, $2.1$ at $10^8$).
+\end{enumerate}
+A bound $\sum_{N<n\le2N}e(n)^2\le N^2(\ln N)^C$ would imply, since $e(n)^2\ge(1.32\,n)^2$ if $R(n)=0$, that all but $O((\ln N)^C)$ even $n\in(N,2N]$ are sums of two primes;
+the known power--saving exceptional--set bounds come from mean--square estimates of the minor--arc exponential sum, which are far weaker (I do not state their exact form). The measured numbers above are consistent with a mean square near $N^2\,\mathrm{polylog}$.
+
+\section{What is and is not established}
+\textbf{Proved:} Lemma~\ref{lem:exact}. \textbf{Derived, not fully written out:} Proposition~\ref{prop:W} (the limit $\ee^\gamma/2$ follows from the stated standard facts;
+the series is a formal asymptotic expansion). \textbf{Computer evidence:} everything in Tables~\ref{tab:W}--\ref{tab:split}, Section~\ref{sec:var}.
+\textbf{Heuristic:} Definition~\ref{def:M}.
+This is not a route to Goldbach's conjecture: the expectation $M(n)$ is the Hardy--Littlewood prediction written as a Legendre sum, and the error above $\sqrt n$
+is the content of the problem. What the computation adds is (a) the origin and size of the $2\ee^{-\gamma}$ factor in the Legendre main term, (b) a main term for
+each progression that makes the remaining error small at every $n$ tested (the form of the expectation was settled after simpler forms failed, see Section~\ref{sec:hyp}), (c) a numerical localisation of the part that a proof would have to bound.
+Goldbach's conjecture has been verified for all even $n\le4\cdot10^{18}$~\cite{OeS}, and $n=p+P_2$ for all large even $n$ is Chen's theorem~\cite{Chen}.
+
+\paragraph{Acknowledgments.} The work was carried out by the author with substantial assistance from Anthropic's Claude, which contributed to the derivations, the exact
+computations and the drafting, and was used to stress--test and attempt to refute each claim; one independent re--implementation (also AI--assisted, written before reading my code) reproduced three entries of Table~\ref{tab:hyp} ($n=10^6,\,2^{20},\,2345678$) and the exact identity $A(n)=\sum\mu(d)N_d$; a second referee checked the Gaussian tail counts and the consistency of Section~\ref{sec:var} with the logs. The research directions came from the author, who is responsible for the contents.
+The question of what is wrong with, and what can be saved from, the Legendre--sieve proof strategy was prompted by the preprint~\cite{Bado}.
+
+\paragraph{Reproducibility.} All programs are in the accompanying archive (Rust, PARI/GP), in the folder \texttt{code/}:
+\begin{itemize}[leftmargin=*,nosep]
+\item \texttt{bado\_\allowbreak goldbach\_\allowbreak hyperbola\_\allowbreak main\_\allowbreak term.rs}: Table~\ref{tab:hyp} (10--20\,s at $n=10^8$);
+\item \texttt{bado\_\allowbreak goldbach\_\allowbreak hyperbola\_\allowbreak split\_\allowbreak by\_\allowbreak k.rs}: Section~\ref{sec:loc};
+\item \texttt{bado\_\allowbreak goldbach\_\allowbreak legendre\_\allowbreak truncated\_\allowbreak W.rs}, \texttt{bado\_\allowbreak goldbach\_\allowbreak mellin\_\allowbreak main\_\allowbreak term.gp}, \texttt{bado\_\allowbreak goldbach\_\allowbreak mellin\_\allowbreak excluded.gp}: Tables~\ref{tab:W}--\ref{tab:Wexcl};
+\item \texttt{bado\_\allowbreak goldbach\_\allowbreak mobius\_\allowbreak prime\_\allowbreak corr.rs}: the mean of $\mu$ in Section~\ref{sec:hyp};
+\item \texttt{bado\_\allowbreak goldbach\_\allowbreak allN\_\allowbreak fft.rs}, \texttt{bado\_\allowbreak goldbach\_\allowbreak noise\_\allowbreak structure.rs}, \texttt{bado\_\allowbreak goldbach\_\allowbreak variance.rs}: Section~\ref{sec:var}.
+\end{itemize}
+
+\begin{thebibliography}{99}
+\bibitem{Bado} I.~O.~Bado, \emph{New discovery on Goldbach conjecture}, EasyChair Preprint no.~482 (2018).
+\bibitem{Bombieri} E.~Bombieri, On the large sieve, \emph{Mathematika} \textbf{12} (1965), 201--225.
+\bibitem{Vinogradov} A.~I.~Vinogradov, The density hypothesis for Dirichlet $L$-series, \emph{Izv.\ Akad.\ Nauk SSSR Ser.\ Mat.} \textbf{29} (1965), 903--934.
+\bibitem{Chen} J.~R.~Chen, On the representation of a larger even integer as the sum of a prime and the product of at most two primes, \emph{Sci.\ Sinica} \textbf{16} (1973), 157--176.
+\bibitem{HR} H.~Halberstam, H.-E.~Richert, \emph{Sieve methods}, Academic Press, 1974.
+\bibitem{FI} J.~Friedlander, H.~Iwaniec, \emph{Opera de cribro}, AMS Colloquium Publications 57, 2010.
+\bibitem{OeS} T.~Oliveira e Silva, S.~Herzog, S.~Pardi, Empirical verification of the even Goldbach conjecture and computation of prime gaps up to $4\cdot10^{18}$, \emph{Math.\ Comp.} \textbf{83} (2014), 2033--2060.
+\end{thebibliography}
+\end{document}
